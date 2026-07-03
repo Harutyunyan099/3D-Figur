@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Rotating Figure - Clear Colors</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 60px;
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .hero-text {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .hero-text h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #111;
+            margin-bottom: 20px;
+        }
+
+        .hero-text .subtitle {
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #888;
+        }
+
+        .canvas-container {
+            flex: 1;
+            min-width: 300px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .bottom-section {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .checklist-container {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .checklist-container ul {
+            list-style: none;
+        }
+
+        .checklist-container li {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            color: #444;
+        }
+
+        .checklist-container li::before {
+            content: "✓";
+            margin-right: 15px;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .text-container {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .text-container p.light {
+            color: #777;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .text-container p.bold {
+            color: #111;
+            font-weight: 600;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .gradient-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #b5a2ff, #62dbe7);
+            border-radius: 50%;
+            align-self: flex-end;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+            .canvas-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Top Section -->
+        <div class="top-section">
+            <div class="hero-text">
+                <h1>We design digital products, services, and eCommerce experiences for brands like Google, Airbnb, Patagonia.</h1>
+                <p class="subtitle">Image from Freepik</p>
+            </div>
+            <div class="canvas-container" id="3d-box"></div>
+        </div>
+
+        <!-- Bottom Section -->
+        <div class="bottom-section">
+            <div class="checklist-container">
+                <ul>
+                    <li>Lorem ipsum dolor sit amet, consectetur</li>
+                    <li>Elit, sed do eiusmod tempor incididunt</li>
+                    <li>Ut enim ad minim veniam, quis nostrud</li>
+                    <li>Nisi ut aliquip ex ea commodo consequat</li>
+                    <li>Reprehenderit in voluptate velit esse</li>
+                    <li>Excepteur sint occaecat cupidatat non</li>
+                </ul>
+            </div>
+            <div class="text-container">
+                <p class="light">Article evident arrived express highest men did boy. Mistress sensible entirely am so. Quick can manor smart money hopes worth too. Comfort produce husband boy her had hearing.</p>
+                <p class="bold">Oh feel if up to till like. He an thing rapid these after going drawn or. Timed she his law the spoil round defer. In surprise concerns informed betrayed he learning is ye.</p>
+                <div class="gradient-circle"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const container = document.getElementById('3d-box');
+        const scene = new THREE.Scene();
+
+        // Camera
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.z = 5.5;
+
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // --- 1. Ստեղծում ենք վառ գրադիենտ տեքստուրա HTML Canvas-ի միջոցով ---
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Անկյունագծային վառ գրադիենտ (Cyan -> Neon Pink -> Yellow)
+        const gradient = ctx.createLinearGradient(0, 0, 512, 512);
+        gradient.addColorStop(0, '#00e5ff'); // Պարզ երկնագույն
+        gradient.addColorStop(0.5, '#ff007f'); // Վառ մանուշակագույն/վարդագույն
+        gradient.addColorStop(1, '#ffeb3b'); // Պարզ դեղին
+
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, 512, 512);
+
+        const texture = new THREE.CanvasTexture(canvas);
+
+        // 3-անկյունանոց բուրգ
+        const geometry = new THREE.ConeGeometry(1.6, 2.3, 3);
+
+        // --- 2. Տեքստուրան կապում ենք նյութին (Material) ---
+        const material = new THREE.MeshStandardMaterial({
+            map: texture,          // Գույները վերցվում են հենց տեքստուրայից
+            flatShading: true,     // Պահպանում է սուր, հստակ անկյունները
+            roughness: 0.2,
+            metalness: 0.1
+        });
+
+        const pyramid = new THREE.Mesh(geometry, material);
+        scene.add(pyramid);
+
+        // --- 3. Մաքուր սպիտակ լուսավորություն, որ գույները չաղավաղվեն ---
+        // Ընդհանուր հավասարաչափ լույս, որպեսզի ոչ մի կողմը մութ չմնա
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+
+        //Ուղղորդված լույս վերևից և առջևից՝ 3D ծավալը ընդգծելու համար
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+        dirLight.position.set(2, 4, 3);
+        scene.add(dirLight);
+
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Սահուն պտույտ տարբեր առանցքներով
+            pyramid.rotation.y += 0.012;
+            pyramid.rotation.x += 0.006;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+    </script>
+</body>
+</html>
